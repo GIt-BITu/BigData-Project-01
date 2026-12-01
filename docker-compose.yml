@@ -1,0 +1,58 @@
+services:
+  mongo1:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "fitpulse-rs", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo1-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo2:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "fitpulse-rs", "--bind_ip_all"]
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo2-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo3:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "fitpulse-rs", "--bind_ip_all"]
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo3-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo-init:
+    image: mongo:8.0
+    depends_on:
+      mongo1:
+        condition: service_healthy
+      mongo2:
+        condition: service_healthy
+      mongo3:
+        condition: service_healthy
+    entrypoint: ["bash", "/scripts/init-replica-set.sh"]
+    volumes:
+      - ./docker:/scripts:ro
+    restart: "no"
+
+volumes:
+  mongo1-data:
+  mongo2-data:
+  mongo3-data:

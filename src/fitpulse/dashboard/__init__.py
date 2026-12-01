@@ -1,0 +1,2 @@
+"""Live FitPulse dashboard."""
+
